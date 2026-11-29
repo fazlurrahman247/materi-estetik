@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Ubah materi belajar menjadi catatan yang rapi dan siap disimpan sebagai PDF."
+    />
+    <title>Ruang Catatan — Catatan Belajar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Ruang Catatan, beranda">
+        <span class="brand-mark" aria-hidden="true">r.</span>
+        <span>ruang<span class="brand-light">catatan</span></span>
+      </a>
+      <div class="topbar-note"><span class="status-dot"></span> Ruang fokus belajarmu</div>
+    </header>
+
+    <main class="workspace">
+      <section class="intro" aria-labelledby="page-title">
+        <div class="eyebrow"><span aria-hidden="true">✳</span> CATATAN YANG LEBIH BERMAKNA</div>
+        <h1 id="page-title">Materi panjang,<br /><span>jadi mudah dipahami.</span></h1>
+        <p>Tempel materi belajarmu. Kami akan merapikannya menjadi catatan yang nyaman dibaca.</p>
+      </section>
+
+      <section class="workbench" aria-label="Pembuat catatan belajar">
+        <div class="editor-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="step-label">LANGKAH 01</span>
+              <h2>Masukkan materi</h2>
+            </div>
+            <button class="text-button" id="clear-button" type="button">Bersihkan</button>
+          </div>
+          <label class="sr-only" for="source-text">Materi mentah</label>
+          <textarea
+            id="source-text"
+            spellcheck="false"
+            placeholder="Tempel materi di sini…&#10;&#10;Kamu bisa menggunakan Markdown:&#10;# Judul utama&#10;**Poin penting** atau `istilah`&#10;- Daftar materi"
+          ></textarea>
+          <div class="editor-footer">
+            <span id="text-count" aria-live="polite">0 karakter</span>
+            <span>Markdown didukung</span>
+          </div>
+
+          <div class="editor-divider"></div>
+          <div class="panel-heading settings-heading">
+            <div>
+              <span class="step-label">LANGKAH 02</span>
+              <h2>Pilih kertas</h2>
+            </div>
+          </div>
+          <fieldset class="paper-options">
+            <legend class="sr-only">Pola kertas catatan</legend>
+            <label class="paper-option">
+              <input type="radio" name="paper-style" value="lined" checked />
+              <span class="paper-swatch swatch-lined" aria-hidden="true"></span>
+              <span>Bergaris</span>
+            </label>
+            <label class="paper-option">
+              <input type="radio" name="paper-style" value="grid" />
+              <span class="paper-swatch swatch-grid" aria-hidden="true"></span>
+              <span>Kotak-kotak</span>
+            </label>
+            <label class="paper-option">
+              <input type="radio" name="paper-style" value="blank" />
+              <span class="paper-swatch swatch-blank" aria-hidden="true"></span>
+              <span>Polos</span>
+            </label>
+          </fieldset>
+          <div class="export-hint">
+            <span class="hint-icon" aria-hidden="true">↗</span>
+            <span>Gunakan <strong>Ekspor PDF</strong> untuk mencetak atau menyimpan catatanmu.</span>
+          </div>
+        </div>
+
+        <section class="preview-panel" aria-labelledby="preview-title">
+          <div class="preview-toolbar">
+            <div class="preview-title-wrap">
+              <span class="step-label">PRATINJAU LANGSUNG</span>
+              <h2 id="preview-title">Catatanmu</h2>
+            </div>
+            <button class="export-button" id="export-button" type="button">
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+                <path d="M10 2.5v9m0 0 3.25-3.25M10 11.5 6.75 8.25M3.5 13v3.25h13V13" />
+              </svg>
+              Ekspor PDF
+            </button>
+          </div>
+
+          <div class="paper-viewport">
+            <article class="paper paper-lined" id="paper" aria-label="Pratinjau hasil catatan">
+              <div class="paper-content" id="rendered-notes" aria-live="polite">
+                <div class="empty-state">
+                  <span class="empty-illustration" aria-hidden="true">✎</span>
+                  <h3>Catatanmu dimulai di sini</h3>
+                  <p>Tempel materi di sebelah kiri untuk melihat hasilnya.</p>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div class="preview-caption">
+            <span class="caption-dot" aria-hidden="true"></span>
+            Format seperti <strong>tebal</strong>, <code>kode</code>, dan daftar akan ditata otomatis.
+          </div>
+        </section>
+      </section>
+
+      <footer class="page-footer">Dibuat untuk menemani proses belajarmu <span aria-hidden="true">♡</span></footer>
+    </main>
+  </body>
+</html>
