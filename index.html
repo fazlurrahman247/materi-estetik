@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Ubah materi belajar menjadi catatan yang rapi dan siap disimpan sebagai PDF."
+      content="Ubah materi belajar menjadi catatan yang rapi dan unduh sebagai PDF."
     />
     <title>Ruang Catatan — Catatan Belajar</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,6 +15,10 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"
+      defer
+    ></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -33,12 +37,25 @@
         <p>Tempel materi belajarmu. Kami akan merapikannya menjadi catatan yang nyaman dibaca.</p>
       </section>
 
-      <section class="workbench" aria-label="Pembuat catatan belajar">
+      <ol class="stepper" aria-label="Langkah membuat catatan">
+        <li class="stepper-item is-active" id="progress-step-one" aria-current="step">
+          <span class="step-number">01</span>
+          <span>Masukkan materi</span>
+        </li>
+        <li class="stepper-connector" aria-hidden="true"></li>
+        <li class="stepper-item" id="progress-step-two">
+          <span class="step-number">02</span>
+          <span>Pratinjau &amp; ekspor</span>
+        </li>
+      </ol>
+
+      <section class="screen editor-screen" id="editor-screen" aria-labelledby="editor-title">
         <div class="editor-panel">
           <div class="panel-heading">
             <div>
-              <span class="step-label">LANGKAH 01</span>
-              <h2>Masukkan materi</h2>
+              <span class="step-label">HALAMAN 01</span>
+              <h2 id="editor-title">Masukkan materi</h2>
+              <p class="panel-description">Tempel teks dari sumber belajarmu. Format Markdown akan dirapikan otomatis.</p>
             </div>
             <button class="text-button" id="clear-button" type="button">Bersihkan</button>
           </div>
@@ -46,74 +63,96 @@
           <textarea
             id="source-text"
             spellcheck="false"
-            placeholder="Tempel materi di sini…&#10;&#10;Kamu bisa menggunakan Markdown:&#10;# Judul utama&#10;**Poin penting** atau `istilah`&#10;- Daftar materi"
+            placeholder="Tempel materi di sini…&#10;&#10;Contoh Markdown:&#10;# Judul utama&#10;**Poin penting** atau `istilah`&#10;- Daftar materi"
           ></textarea>
           <div class="editor-footer">
             <span id="text-count" aria-live="polite">0 karakter</span>
             <span>Markdown didukung</span>
           </div>
-
-          <div class="editor-divider"></div>
-          <div class="panel-heading settings-heading">
-            <div>
-              <span class="step-label">LANGKAH 02</span>
-              <h2>Pilih kertas</h2>
+          <div class="editor-bottom">
+            <p class="format-hint">
+              <span class="hint-icon" aria-hidden="true">✳</span>
+              Tebal, miring, kode, judul, daftar, dan kutipan akan ditata untukmu.
+            </p>
+            <div class="editor-actions">
+              <span class="screen-message" id="input-message" role="status" aria-live="polite"></span>
+              <button class="primary-button" id="continue-button" type="button">
+                Lihat pratinjau
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+                  <path d="M3.5 10h13m0 0-5-5m5 5-5 5" />
+                </svg>
+              </button>
             </div>
-          </div>
-          <fieldset class="paper-options">
-            <legend class="sr-only">Pola kertas catatan</legend>
-            <label class="paper-option">
-              <input type="radio" name="paper-style" value="lined" checked />
-              <span class="paper-swatch swatch-lined" aria-hidden="true"></span>
-              <span>Bergaris</span>
-            </label>
-            <label class="paper-option">
-              <input type="radio" name="paper-style" value="grid" />
-              <span class="paper-swatch swatch-grid" aria-hidden="true"></span>
-              <span>Kotak-kotak</span>
-            </label>
-            <label class="paper-option">
-              <input type="radio" name="paper-style" value="blank" />
-              <span class="paper-swatch swatch-blank" aria-hidden="true"></span>
-              <span>Polos</span>
-            </label>
-          </fieldset>
-          <div class="export-hint">
-            <span class="hint-icon" aria-hidden="true">↗</span>
-            <span>Gunakan <strong>Ekspor PDF</strong> untuk mencetak atau menyimpan catatanmu.</span>
           </div>
         </div>
+      </section>
 
-        <section class="preview-panel" aria-labelledby="preview-title">
+      <section
+        class="screen preview-screen"
+        id="preview-screen"
+        aria-labelledby="preview-title"
+        hidden
+      >
+        <div class="preview-panel">
           <div class="preview-toolbar">
             <div class="preview-title-wrap">
-              <span class="step-label">PRATINJAU LANGSUNG</span>
-              <h2 id="preview-title">Catatanmu</h2>
+              <span class="step-label">HALAMAN 02</span>
+              <h2 id="preview-title">Pratinjau catatan</h2>
             </div>
-            <button class="export-button" id="export-button" type="button">
+            <button class="back-button" id="back-button" type="button">
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
-                <path d="M10 2.5v9m0 0 3.25-3.25M10 11.5 6.75 8.25M3.5 13v3.25h13V13" />
+                <path d="M16.5 10h-13m0 0 5 5m-5-5 5-5" />
               </svg>
-              Ekspor PDF
+              Ubah materi
             </button>
           </div>
 
           <div class="paper-viewport">
-            <article class="paper paper-lined" id="paper" aria-label="Pratinjau hasil catatan">
+            <article
+              class="paper paper-lined"
+              id="paper"
+              aria-label="Pratinjau hasil catatan"
+            >
               <div class="paper-content" id="rendered-notes" aria-live="polite">
                 <div class="empty-state">
                   <span class="empty-illustration" aria-hidden="true">✎</span>
                   <h3>Catatanmu dimulai di sini</h3>
-                  <p>Tempel materi di sebelah kiri untuk melihat hasilnya.</p>
+                  <p>Kembali ke halaman pertama untuk menempelkan materi.</p>
                 </div>
               </div>
             </article>
           </div>
-          <div class="preview-caption">
-            <span class="caption-dot" aria-hidden="true"></span>
-            Format seperti <strong>tebal</strong>, <code>kode</code>, dan daftar akan ditata otomatis.
+
+          <div class="preview-bottom">
+            <fieldset class="paper-options">
+              <legend>Pilih pola kertas</legend>
+              <label class="paper-option">
+                <input type="radio" name="paper-style" value="lined" checked />
+                <span class="paper-swatch swatch-lined" aria-hidden="true"></span>
+                <span>Bergaris</span>
+              </label>
+              <label class="paper-option">
+                <input type="radio" name="paper-style" value="grid" />
+                <span class="paper-swatch swatch-grid" aria-hidden="true"></span>
+                <span>Kotak-kotak</span>
+              </label>
+              <label class="paper-option">
+                <input type="radio" name="paper-style" value="blank" />
+                <span class="paper-swatch swatch-blank" aria-hidden="true"></span>
+                <span>Polos</span>
+              </label>
+            </fieldset>
+            <div class="export-actions">
+              <span class="export-status" id="export-status" role="status" aria-live="polite"></span>
+              <button class="export-button" id="export-button" type="button">
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+                  <path d="M10 2.5v9m0 0 3.25-3.25M10 11.5 6.75 8.25M3.5 13v3.25h13V13" />
+                </svg>
+                Unduh PDF
+              </button>
+            </div>
           </div>
-        </section>
+        </div>
       </section>
 
       <footer class="page-footer">Dibuat untuk menemani proses belajarmu <span aria-hidden="true">♡</span></footer>

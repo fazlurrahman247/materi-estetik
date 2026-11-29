@@ -4,6 +4,12 @@ const sourceText = document.querySelector("#source-text");
 const renderedNotes = document.querySelector("#rendered-notes");
 const paper = document.querySelector("#paper");
 const textCount = document.querySelector("#text-count");
+const editorScreen = document.querySelector("#editor-screen");
+const previewScreen = document.querySelector("#preview-screen");
+const inputMessage = document.querySelector("#input-message");
+const exportStatus = document.querySelector("#export-status");
+const progressStepOne = document.querySelector("#progress-step-one");
+const progressStepTwo = document.querySelector("#progress-step-two");
 
 const inlinePatterns = [
   {
@@ -189,10 +195,55 @@ function updatePreview() {
 }
 
 sourceText.addEventListener("input", updatePreview);
+sourceText.addEventListener("input", () => {
+  sourceText.setCustomValidity("");
+  inputMessage.textContent = "";
+  exportStatus.textContent = "";
+});
 
 document.querySelector("#clear-button").addEventListener("click", () => {
   sourceText.value = "";
+  sourceText.setCustomValidity("");
+  inputMessage.textContent = "";
   updatePreview();
+  sourceText.focus();
+});
+
+function showScreen(screen) {
+  const isPreview = screen === "preview";
+  editorScreen.hidden = isPreview;
+  previewScreen.hidden = !isPreview;
+  progressStepOne.classList.toggle("is-active", !isPreview);
+  progressStepTwo.classList.toggle("is-active", isPreview);
+
+  if (isPreview) {
+    progressStepOne.removeAttribute("aria-current");
+    progressStepTwo.setAttribute("aria-current", "step");
+  } else {
+    progressStepOne.setAttribute("aria-current", "step");
+    progressStepTwo.removeAttribute("aria-current");
+  }
+}
+
+document.querySelector("#continue-button").addEventListener("click", () => {
+  if (!sourceText.value.trim()) {
+    const message = "Tempel materi terlebih dahulu untuk melihat pratinjau.";
+    sourceText.setCustomValidity(message);
+    inputMessage.textContent = message;
+    sourceText.focus();
+    sourceText.reportValidity();
+    return;
+  }
+
+  sourceText.setCustomValidity("");
+  inputMessage.textContent = "";
+  updatePreview();
+  showScreen("preview");
+  document.querySelector("#back-button").focus();
+});
+
+document.querySelector("#back-button").addEventListener("click", () => {
+  showScreen("editor");
   sourceText.focus();
 });
 
@@ -203,16 +254,67 @@ document.querySelectorAll('input[name="paper-style"]').forEach((input) => {
   });
 });
 
-document.querySelector("#export-button").addEventListener("click", () => {
+document.querySelector("#export-button").addEventListener("click", async (event) => {
+  const exportButton = event.currentTarget;
+
   if (!sourceText.value.trim()) {
-    sourceText.focus();
-    sourceText.setCustomValidity("Masukkan materi terlebih dahulu sebelum mengekspor catatan.");
-    sourceText.reportValidity();
-    sourceText.addEventListener("input", () => sourceText.setCustomValidity(""), { once: true });
+    exportStatus.textContent = "Materi kosong. Kembali ke halaman pertama untuk menambahkan catatan.";
     return;
   }
 
-  window.print();
+  if (typeof window.html2pdf !== "function") {
+    exportStatus.textContent = "Fitur PDF belum termuat. Periksa koneksi internet, lalu coba lagi.";
+    return;
+  }
+
+  exportButton.disabled = true;
+  exportStatus.textContent = "Sedang menyiapkan PDF…";
+
+  const previousWidth = paper.style.width;
+  const previousMinHeight = paper.style.minHeight;
+
+  try {
+    paper.style.width = "186mm";
+    paper.style.minHeight = "auto";
+    await document.fonts.ready;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await window
+      .html2pdf()
+      .set({
+        margin: [12, 12, 12, 12],
+        filename: "ruang-catatan.pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#fffefa",
+        },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        pagebreak: {
+          mode: ["css", "legacy"],
+          avoid: [
+            ".paper-content h1",
+            ".paper-content h2",
+            ".paper-content h3",
+            ".paper-content h4",
+            ".paper-content li",
+            ".paper-content blockquote",
+            ".paper-content pre",
+          ],
+        },
+      })
+      .from(paper)
+      .save();
+    exportStatus.textContent = "PDF berhasil diunduh.";
+  } catch (error) {
+    console.error("Gagal membuat file PDF.", error);
+    exportStatus.textContent = "PDF gagal dibuat. Periksa koneksi, lalu coba lagi.";
+  } finally {
+    paper.style.width = previousWidth;
+    paper.style.minHeight = previousMinHeight;
+    exportButton.disabled = false;
+  }
 });
 
+showScreen("editor");
 updatePreview();
