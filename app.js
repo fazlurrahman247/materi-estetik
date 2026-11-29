@@ -263,7 +263,7 @@ document.querySelector("#export-button").addEventListener("click", async (event)
   }
 
   if (typeof window.html2pdf !== "function") {
-    exportStatus.textContent = "Fitur PDF belum termuat. Periksa koneksi internet, lalu coba lagi.";
+    exportStatus.textContent = "Komponen PDF belum tersedia. Muat ulang aplikasi, lalu coba lagi.";
     return;
   }
 
@@ -318,3 +318,9 @@ document.querySelector("#export-button").addEventListener("click", async (event)
 
 showScreen("editor");
 updatePreview();
+
+if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+  navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+    console.error("Gagal mengaktifkan cache offline.", error);
+  });
+}
