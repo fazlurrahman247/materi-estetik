@@ -288,6 +288,7 @@ document.querySelector("#export-button").addEventListener("click", async (event)
           scale: 2,
           useCORS: true,
           backgroundColor: "#fffefa",
+          scrollY: 0,
         },
         jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
         pagebreak: {
